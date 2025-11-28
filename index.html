@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Who's that Nightlord?</title>
+<style>
+
+body {
+    background-color: black;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: medium;
+}
+
+.buttonContainer {
+
+}
+
+.lord {
+    display: inline-block;
+    border-width: 1px;
+    border-color: black;
+    border-style: groove;
+    padding: 5px;
+    margin: 3px;
+    background: lightseagreen;
+}
+
+.button {
+    padding: 5px;
+    margin: 2px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: medium;
+}
+
+.notClicked {
+    background-color: goldenrod;
+    color: black;
+}
+
+.clicked {
+    background-color: darkgreen;
+    color: white;
+}
+
+</style>
+</head>
+<body>
+    <div id="NightlordContainer" class="buttonContainer">
+
+    </div>
+    <hr>
+    <div id="NightOneContainer" class="buttonContainer">
+
+    </div>
+    <hr>
+    <div id="EventContainer" class="buttonContainer">
+
+    </div>
+    <hr>
+    <div id="NightTwoContainer" class="buttonContainer">
+
+    </div>
+</body>
+
+<script>
+
+const DOGG = "Tricephalos";
+const GAPE = "Gaping Jaw";
+const PEST = "Sentient Pest";
+const AUGR = "Augur";
+const DEAL = "Equilibrious Beast";
+const HORS = "Darkdrift Knight";
+const DRAG = "Fissure in the Fog";
+const HLST = "Night Aspect";
+
+
+const nightlords = [ DOGG,
+    GAPE,
+    PEST,
+    AUGR,
+    DEAL,
+    HORS,
+    DRAG,
+    HLST ];
+
+const nightOneBossAssoc = {
+    "Demi-Human Queen" : new Set([ DOGG, HLST ]),
+    "Bell Bearing Hunter" : new Set([ DOGG, HLST, DRAG ]),
+    "Gaping Dragon" : new Set([ GAPE, HORS, HLST ]),
+    "Wormface" : new Set([ GAPE, AUGR, HORS, HLST ]),
+    "Valiant Gargoyle" : new Set([ GAPE, AUGR, HORS, HLST  ]),
+    "Duke's Dear Frja" : new Set([ GAPE, DEAL, DRAG, HLST ]),
+    "Night's Cavalry" : new Set([ GAPE, HORS, HLST ]),
+    "Smelter Demon" : new Set([ PEST, AUGR, DRAG, HLST ]),
+    "Battlefield Commander" : new Set([ PEST, DEAL, HLST ]),
+    "Centipede Demon" : new Set([ PEST, DEAL, HORS, HLST ]),
+    "Tibia Mariner" : new Set([ PEST, DEAL, DRAG, HLST ]),
+    "Ulcerated Tree Spirit" : new Set([ PEST, DRAG, HLST ]),
+    "Grafted Monarch" : new Set([ AUGR, DRAG, HLST ]),
+    "Royal Revenant" : new Set([ DEAL, HORS, HLST ]),
+};
+
+const nightTwoBossAssoc = {
+    "Fell Omen" : new Set([ DOGG, HORS, HLST ]),
+    "Tree Sentinel" : new Set([ DOGG, AUGR, PEST, HLST ]),
+    "Ancient Dragon" : new Set([ GAPE, HLST ]),
+    "Crucible Knight" : new Set([ GAPE, DEAL, HLST ]),
+    "Outland Commander" : new Set([ GAPE, HORS, HLST ]),
+    "Great Wyrm" : new Set([ PEST, HLST  ]),
+    "Nox Dragonkin" : new Set([ PEST, HORS, HLST ]),
+    "Dr. Tree Sentinel" : new Set([ PEST, DRAG, HLST ]),
+    "Fallingstar Beast" : new Set([ AUGR, HLST ]),
+    "Godskin Duo" : new Set([ DRAG, AUGR, DEAL, HLST ]),
+    "Death Rite Bird" : new Set([ GAPE, DEAL, HLST ]),
+    "Nameless King" : new Set([ HORS, HLST ]),
+    "Dancer of the BV" : new Set([ DRAG, HLST ]),
+};
+
+const eventAssoc = {
+    "Horde" : new Set([ DOGG, AUGR, HORS  ]),
+    "Meteor" : new Set([ DOGG, GAPE, DRAG  ]),
+    "Rune Moth" : new Set([ AUGR, DEAL, HLST ]),
+    "Mausoleum" : new Set([ AUGR, DRAG  ]),
+    "Double Boss" : new Set([ HORS, GAPE  ]),
+    "Deals Man" : new Set([ HORS, DRAG, HLST ]),
+    "Morgott" : new Set([ GAPE, PEST, HLST  ]),
+    "Big Bubble" : new Set([ PEST, DRAG, HLST ]),
+    "Ruined Rise" : new Set([ PEST, DEAL ]),
+    "Frenzy Tower" : new Set([ PEST, DEAL ]),
+};
+
+const pageBody = document.querySelector('body');
+const nightlordContainer = document.getElementById('NightlordContainer');
+const nightOneContainer = document.getElementById('NightOneContainer');
+const eventContainer = document.getElementById('EventContainer');
+const nightTwoContainer = document.getElementById('NightTwoContainer');
+
+var remainingLords = Array.from(nightlords);
+
+var currFilters = new Set();
+
+var buttons = {};
+
+function createLord( lordName ) {
+    let lordDiv = document.createElement("div");
+    lordDiv.classList.add('lord');
+    lordDiv.textContent = lordName;
+    return lordDiv;
+}
+
+function updateLords() {
+    nightlordContainer.textContent = "";
+    for( let i = 0; i < remainingLords.length; i++ ) {
+        nightlordContainer.appendChild( createLord( remainingLords[ i ] ) );
+    }
+}
+
+function getLordsFromKey( key ) {
+    if ( key in nightOneBossAssoc ) {
+        return nightOneBossAssoc[ key ]
+    } else if ( key in nightTwoBossAssoc ) {
+        return nightTwoBossAssoc[ key ]
+    } else if ( key in eventAssoc ) {
+        return eventAssoc[ key ]
+    }
+}
+
+function updateRemaining() {
+    let currLords = new Set( Array.from(nightlords) );
+    for ( const filter of currFilters ) {
+        currLords = currLords.intersection( getLordsFromKey( filter ) )
+    }
+    remainingLords = [...currLords]
+    updateLords()
+}
+
+function onButtonClick( key ) {
+    console.log( "CLICKED " + key )
+    let currButton = buttons[ key ];
+    console.log( currFilters )
+    console.log( key in currFilters )
+    if ( currFilters.has( key ) ) {
+        currFilters.delete( key )
+        buttons[ key ].classList.remove( "clicked" );
+        buttons[ key ].classList.add( "notClicked" );
+    } else {
+        currFilters.add( key )
+        buttons[ key ].classList.remove( "notClicked" );
+        buttons[ key ].classList.add( "clicked" );
+    }
+    updateRemaining();
+}
+
+function createButton( buttonName ) {
+    let button = document.createElement("button");
+    buttons[ buttonName ] = button;
+    button.classList.add('button');
+    button.classList.add("notClicked");
+    button.textContent = buttonName;
+    button.setAttribute( "onclick", "" )
+    return button;
+}
+
+function onLoad() {
+    updateLords();
+    let dayOneKeys = Object.keys(nightOneBossAssoc);
+    for( let i = 0; i < dayOneKeys.length; i++ ) {
+        let button = createButton( dayOneKeys[i] );
+        nightOneContainer.appendChild( button )
+        button.onclick = () => { onButtonClick( dayOneKeys[i] ) }
+    }
+
+    let dayTwoKeys = Object.keys(nightTwoBossAssoc);
+    for( let i = 0; i < dayTwoKeys.length; i++ ) {
+        let button = createButton( dayTwoKeys[i] );
+        nightTwoContainer.appendChild( button )
+        button.onclick = () => { onButtonClick( dayTwoKeys[i] ) }
+    }
+
+    let eventKeys = Object.keys(eventAssoc);
+    for( let i = 0; i < eventKeys.length; i++ ) {
+        let button = createButton( eventKeys[i] );
+        eventContainer.appendChild( button )
+        button.onclick = () => { onButtonClick( eventKeys[i] ) }
+    }
+}
+
+window.onload = onLoad
+
+</script>
+</html>
+
