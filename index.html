@@ -2,6 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Who's that Nightlord?</title>
 <style>
 
@@ -12,7 +13,8 @@ body {
 }
 
 .buttonContainer {
-
+    display: flex;
+    flex-wrap : wrap;
 }
 
 
@@ -23,9 +25,26 @@ body {
     border-style: groove;
     padding: 5px;
     margin: 3px;
-    background: lightseagreen;
+
     font-size: 4em;
     margin: 6px;
+    width: 350px;
+    height: 180px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+.normLord {
+    background: lightseagreen;
+    color: black;
+}
+
+.grayLord {
+    background: darkgray;
+    color: grey;
 }
 
 .button {
@@ -34,6 +53,9 @@ body {
     font-size: medium;
     font-size: 4em;
     margin: 4px;
+    text-align: center;
+    width: 350px;
+    height: 250px;
 }
 
 h3 {
@@ -49,6 +71,12 @@ h3 {
 .clicked {
     background-color: darkgreen;
     color: white;
+}
+
+@media screen and (max-width: 768px) {
+    h3 {
+        margin-left: 10px;
+    }
 }
 
 </style>
@@ -99,17 +127,17 @@ const nightOneBossAssoc = {
     "Demi-Human Queen" : new Set([ DOGG, HLST ]),
     "Bell Bearing Hunter" : new Set([ DOGG, HLST, DRAG ]),
     "Gaping Dragon" : new Set([ GAPE, HORS, HLST ]),
-    "Wormface" : new Set([ GAPE, AUGR, HORS, HLST ]),
     "Valiant Gargoyle" : new Set([ GAPE, AUGR, HORS, HLST  ]),
-    "Duke's Dear Frja" : new Set([ GAPE, DEAL, DRAG, HLST ]),
+    "Duke's Dear Freja" : new Set([ GAPE, DEAL, DRAG, HLST ]),
     "Night's Cavalry" : new Set([ GAPE, HORS, HLST ]),
     "Smelter Demon" : new Set([ PEST, AUGR, DRAG, HLST ]),
-    "Battlefield Commander" : new Set([ PEST, DEAL, HLST ]),
+    "Battlefield Cmdr" : new Set([ PEST, DEAL, HLST ]),
     "Centipede Demon" : new Set([ PEST, DEAL, HORS, HLST ]),
-    "Tibia Mariner" : new Set([ PEST, DEAL, DRAG, HLST ]),
     "Ulcerated Tree Spirit" : new Set([ PEST, DRAG, HLST ]),
     "Grafted Monarch" : new Set([ AUGR, DRAG, HLST ]),
     "Royal Revenant" : new Set([ DEAL, HORS, HLST ]),
+    "Wormface" : new Set([ GAPE, AUGR, HORS, HLST ]),
+    "Tibia Mariner" : new Set([ PEST, DEAL, DRAG, HLST ]),
 };
 
 const nightTwoBossAssoc = {
@@ -117,7 +145,7 @@ const nightTwoBossAssoc = {
     "Tree Sentinel" : new Set([ DOGG, AUGR, PEST, HLST ]),
     "Ancient Dragon" : new Set([ GAPE, HLST ]),
     "Crucible Knight" : new Set([ GAPE, DEAL, HLST ]),
-    "Outland Commander" : new Set([ GAPE, HORS, HLST ]),
+    "Outland Cmdr" : new Set([ GAPE, HORS, HLST ]),
     "Great Wyrm" : new Set([ PEST, HLST  ]),
     "Nox Dragonkin" : new Set([ PEST, HORS, HLST ]),
     "Dr. Tree Sentinel" : new Set([ PEST, DRAG, HLST ]),
@@ -147,23 +175,40 @@ const nightOneContainer = document.getElementById('NightOneContainer');
 const eventContainer = document.getElementById('EventContainer');
 const nightTwoContainer = document.getElementById('NightTwoContainer');
 
-var remainingLords = Array.from(nightlords);
+var remainingLords = new Set();
 
 var currFilters = new Set();
 
 var buttons = {};
 
+var lords = {};
+
 function createLord( lordName ) {
     let lordDiv = document.createElement("div");
     lordDiv.classList.add('lord');
+    lordDiv.classList.add('normLord');
     lordDiv.textContent = lordName;
+    lords[ lordName ] = lordDiv;
     return lordDiv;
 }
 
 function updateLords() {
-    nightlordContainer.textContent = "";
-    for( let i = 0; i < remainingLords.length; i++ ) {
-        nightlordContainer.appendChild( createLord( remainingLords[ i ] ) );
+    for( let i = 0; i < nightlords.length; i++ ) {
+        let lordDiv = lords[ nightlords[i] ];
+        if ( remainingLords.has( nightlords[i] ) ) {
+            lordDiv.classList.add('normLord');
+            lordDiv.classList.remove('grayLord');
+        } else {
+            lordDiv.classList.add('grayLord');
+            lordDiv.classList.remove('normLord');
+        }
+    }
+}
+
+
+function createLords() {
+    for( let i = 0; i < nightlords.length; i++ ) {
+        nightlordContainer.appendChild( createLord( nightlords[ i ] ) );
     }
 }
 
@@ -182,7 +227,7 @@ function updateRemaining() {
     for ( const filter of currFilters ) {
         currLords = currLords.intersection( getLordsFromKey( filter ) )
     }
-    remainingLords = [...currLords]
+    remainingLords = currLords
     updateLords()
 }
 
@@ -214,7 +259,7 @@ function createButton( buttonName ) {
 }
 
 function onLoad() {
-    updateLords();
+    createLords();
     let dayOneKeys = Object.keys(nightOneBossAssoc);
     for( let i = 0; i < dayOneKeys.length; i++ ) {
         let button = createButton( dayOneKeys[i] );
